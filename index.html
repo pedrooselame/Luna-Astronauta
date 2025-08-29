@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luna_Astronauta is Away</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: radial-gradient(ellipse at center, #0c0c1e 0%, #000000 100%);
+            background-image: 
+                radial-gradient(circle at 20% 20%, rgba(120, 119, 198, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 40% 60%, rgba(30, 144, 255, 0.1) 0%, transparent 50%);
+            font-family: 'Orbitron', monospace;
+            color: #00ffcc;
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+        }
+        
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+        
+        .terminal-container {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            max-width: 950px;
+            margin: 0 auto;
+            background: rgba(0, 0, 0, 0.9);
+            border: 2px solid #00ffcc;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            position: relative;
+            z-index: 10;
+        }
+        
+        .header {
+            background: linear-gradient(90deg, #001122, #003366, #001122);
+            padding: 15px 25px;
+            border-bottom: 2px solid #00ffcc;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #00ffcc, transparent);
+            animation: scan 2s infinite;
+        }
+        
+        @keyframes scan {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .status-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .status-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #ff4444;
+            animation: emergency 1s infinite;
+            box-shadow: 0 0 10px #ff4444;
+        }
+        
+        @keyframes emergency {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.3; transform: scale(0.7); }
+        }
+        
+        .chat-container {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            background: rgba(0, 20, 40, 0.3);
+            position: relative;
+        }
+        
+        .message {
+            margin: 20px 0;
+            animation: slideIn 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            position: relative;
+        }
+        
+        @keyframes slideIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(30px) scale(0.9); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0) scale(1); 
+            }
+        }
+        
+        .system-message {
+            color: #ffaa00;
+            font-weight: 700;
+            text-align: center;
+            margin: 15px 0;
+            background: rgba(255, 170, 0, 0.1);
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 170, 0, 0.3);
+        }
+        
+        .luna-message {
+            color: #00ffcc;
+            background: rgba(0, 255, 204, 0.05);
+            padding: 15px 20px;
+            border-left: 4px solid #00ffcc;
+            border-radius: 12px;
+            position: relative;
+        }
+        
+        .luna-message::before {
+            content: "🚀 LUNA";
+            position: absolute;
+            top: -8px;
+            left: 15px;
+            background: #000;
+            color: #00ffcc;
+            padding: 2px 8px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+        
+        .player-message {
+            color: #ff88dd;
+            text-align: right;
+            background: rgba(255, 136, 221, 0.05);
+            padding: 15px 20px;
+            border-right: 4px solid #ff88dd;
+            border-radius: 12px;
+            position: relative;
+        }
+        
+        .player-message::before {
+            content: "🌍 VOCÊ";
+            position: absolute;
+            top: -8px;
+            right: 15px;
+            background: #000;
+            color: #ff88dd;
+            padding: 2px 8px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+        
+        .emergency-message {
+            background: rgba(255, 0, 0, 0.1);
+            border: 2px solid #ff4444;
+            color: #ff6666;
+            animation: urgent 2s infinite;
+        }
+        
+        @keyframes urgent {
+            0%, 100% { box-shadow: 0 0 5px #ff4444; }
+            50% { box-shadow: 0 0 20px #ff4444; }
+        }
+        
+        .choices-container {
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.95), rgba(0, 30, 60, 0.95));
+            border-top: 2px solid #00ffcc;
+            padding: 25px;
+            min-height: 150px;
+        }
+        
+        .choice-button {
+            display: block;
+            width: 100%;
+            margin: 12px 0;
+            padding: 18px 25px;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 204, 0.1), transparent);
+            border: 1px solid #00ffcc;
+            color: #00ffcc;
+            font-family: 'Orbitron', monospace;
+            font-size: 14px;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            text-align: left;
+        }
+        
+        .choice-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 204, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .choice-button:hover::before {
+            left: 100%;
+        }
+        
+        .choice-button:hover {
+            background: rgba(0, 255, 204, 0.2);
+            transform: translateX(10px);
+            box-shadow: 0 0 25px rgba(0, 255, 204, 0.4);
+            border-color: #44ffdd;
+        }
+        
+        .choice-button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .physics-info {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.15), rgba(0, 200, 255, 0.15));
+            border: 2px solid #00ff88;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            font-size: 14px;
+            color: #00ff88;
+            position: relative;
+            animation: glow 3s infinite;
+        }
+        
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 10px rgba(0, 255, 136, 0.3); }
+            50% { box-shadow: 0 0 25px rgba(0, 255, 136, 0.6); }
+        }
+        
+        .physics-info::before {
+            content: "⚡ FÍSICA DA EMERGÊNCIA";
+            position: absolute;
+            top: -12px;
+            left: 20px;
+            background: #000;
+            padding: 4px 12px;
+            font-size: 11px;
+            font-weight: bold;
+            color: #00ff88;
+            border-radius: 15px;
+        }
+        
+        .oxygen-meter {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 13px;
+            color: #00ff88;
+            border: 2px solid #00ff88;
+            font-weight: bold;
+        }
+        
+        .danger-alert {
+            position: fixed;
+            bottom: 20px;
+            left: 25px;
+            background: rgba(255, 0, 0, 0.9);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: bold;
+            border: 2px solid #ff4444;
+            animation: flash 1.5s infinite;
+            max-width: 300px;
+        }
+        
+        @keyframes flash {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .force-diagram {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px dashed #00ddff;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            text-align: center;
+            color: #cccccc;
+        }
+    </style>
+</head>
+<body>
+    <div class="stars" id="stars"></div>
+    <div class="oxygen-meter" id="oxygenMeter">O₂: 45 minutos</div>
+    <div class="danger-alert" id="dangerAlert">🚨 EMERGÊNCIA - Cabo de segurança rompido!</div>
+    
+    <div class="terminal-container">
+        <div class="header">
+            <div class="status-bar">
+                <div class="status-dot" id="statusDot"></div>
+                <span id="userStatus">Luna_Astronauta - EMERGÊNCIA</span>
+            </div>
+            <div>🛰️ Comunicação Estação Espacial Internacional</div>
+        </div>
+        
+        <div class="chat-container" id="chatContainer">
+            <div class="system-message">⚠️ ALERTA DE EMERGÊNCIA ATIVO ⚠️</div>
+            <div class="system-message">Astronauta Luna Reis em EVA (atividade extraveicular)</div>
+            <div class="system-message">Você é especialista em física no Centro de Controle</div>
+        </div>
+        
+        <div class="choices-container" id="choicesContainer">
+            <div style="color: #888; margin-bottom: 15px;">🚨 Aguardando comunicação de emergência...</div>
+        </div>
+    </div>
+
+    <script>
+        let gameState = {
+            currentScene: 0,
+            physicsScore: 0,
+            trustLevel: 70,
+            oxygenMinutes: 45,
+            dangerLevel: 3,
+            understanding: {
+                inertia: 0,
+                force: 0,
+                acceleration: 0
+            }
+        };
+
+        const scenes = [
+            {
+                lunaMessage: "CONTROLE! EMERGÊNCIA! Meu cabo de segurança rompeu! 😱",
+                delay: 1000,
+                emergency: true,
+                choices: [
+                    { text: "Luna, mantenha a calma! Descreva sua situação atual", effect: { trust: +8, physics: +2 }, next: 1 },
+                    { text: "Você está se afastando da estação? Qual sua velocidade?", effect: { physics: +5, trust: +5 }, next: 1 },
+                    { text: "Use os propulsores do traje! Imediatamente!", effect: { trust: +3, danger: +1 }, next: 2 }
+                ]
+            },
+            {
+                lunaMessage: "Estou flutuando... me afastando devagar da estação!",
+                delay: 2000,
+                typing: "Luna_Astronauta está verificando instrumentos...",
+                secondMessage: "Velocidade: 0.5 m/s. Por que não paro de me mover?? 😰",
+                oxygen: 43,
+                choices: [
+                    { text: "Isso é INÉRCIA! No espaço não há atrito para te parar!", effect: { physics: +15, inertia: +10, trust: +8 }, next: 3 },
+                    { text: "1ª Lei de Newton: você vai continuar se movendo até uma FORÇA atuar!", effect: { physics: +20, inertia: +15, trust: +10 }, next: 3 },
+                    { text: "No vácuo você não para sozinha! Precisa de força externa!", effect: { physics: +12, force: +8 }, next: 4 }
+                ]
+            },
+            {
+                lunaMessage: "Entendi... sem força para me parar, vou continuar flutuando...",
+                delay: 2500,
+                physics: "FÍSICA: No espaço não há ar/atrito. Pela 1ª Lei de Newton, um objeto em movimento permanece em movimento retilíneo uniforme!",
+                typing: "Luna_Astronauta está entrando em pânico...",
+                secondMessage: "Mas então... vou flutuar para sempre?! 😭",
+                oxygen: 41,
+                choices: [
+                    { text: "NÃO! Você tem propulsores! Eles aplicam FORÇA contrária!", effect: { physics: +18, force: +12, trust: +15 }, next: 5 },
+                    { text: "Calma! Força = massa × aceleração. Propulsores criam aceleração!", effect: { physics: +25, acceleration: +15, force: +10 }, next: 5 },
+                    { text: "Use pequenos jatos! Força pequena = mudança gradual e segura!", effect: { physics: +15, trust: +12, force: +8 }, next: 6 }
+                ]
+            },
+            {
+                lunaMessage: "Força externa... tipo os propulsores do meu traje?",
+                delay: 2000,
+                physics: "FÍSICA: Propulsores expelem gás em alta velocidade, criando força de reação (3ª Lei de Newton) que impulsiona o astronauta na direção oposta.",
+                choices: [
+                    { text: "EXATO! E isso é a 3ª Lei: ação e reação!", effect: { physics: +20, force: +15 }, next: 5 },
+                    { text: "Perfeito! Gás sai pra trás, você vai pra frente!", effect: { physics: +15, trust: +10 }, next: 5 },
+                    { text: "Sim! Mas use com cuidado - muita força = muita aceleração!", effect: { physics: +18, acceleration: +10, trust: +8 }, next: 6 }
+                ]
+            },
+            {
+                lunaMessage: "Ok, vou acionar os propulsores... devagar...",
+                delay: 1500,
+                typing: "Luna_Astronauta acionando propulsores...",
+                secondMessage: "Funcionou! Estou desacelerando! Mas ainda me movimento...",
+                oxygen: 38,
+                physics: "FÍSICA: Para PARAR completamente, a força aplicada deve anular exatamente a velocidade atual. F = ma, onde 'a' deve ser negativa (desaceleração).",
+                choices: [
+                    { text: "Continue! Você precisa anular completamente sua velocidade inicial!", effect: { physics: +22, acceleration: +15, inertia: +10 }, next: 7 },
+                    { text: "Perfeito! A força está criando aceleração contrária ao movimento!", effect: { physics: +20, force: +12, acceleration: +8 }, next: 7 },
+                    { text: "Cuidado! Pare os propulsores quando velocidade = 0!", effect: { physics: +15, trust: +15 }, next: 8 }
+                ]
+            },
+            {
+                lunaMessage: "Acionei por mais tempo... agora estou parada!",
+                delay: 2000,
+                typing: "Luna_Astronauta verificando posição...",
+                secondMessage: "Mas... se acionar muito mais, vou voltar pra estação muito rápido! 😅",
+                oxygen: 36,
+                choices: [
+                    { text: "Isso mesmo! Muita força = muita aceleração = velocidade alta!", effect: { physics: +25, acceleration: +20, force: +15 }, next: 9 },
+                    { text: "Exato! Newton's 2ª Law: F = ma. Controle a força, controla a aceleração!", effect: { physics: +30, acceleration: +25, force: +20 }, next: 9 },
+                    { text: "Use pulsos curtos! Pequenas forças para ajustes precisos!", effect: { physics: +20, trust: +18, force: +12 }, next: 10 }
+                ]
+            },
+            {
+                lunaMessage: "Entendi! Vou usar pulsos pequenos para voltar devagar...",
+                delay: 2000,
+                typing: "Luna_Astronauta fazendo manobra controlada...",
+                secondMessage: "Perfeito! Estou voltando numa velocidade segura! 🚀✨",
+                oxygen: 33,
+                physics: "FÍSICA: Controle preciso de forças permite manobras seguras. Pequenas forças = pequenas acelerações = mudanças graduais de velocidade.",
+                choices: [
+                    { text: "Excelente! Você dominou as 3 Leis de Newton no espaço!", effect: { physics: +35, trust: +25, inertia: +20, force: +25, acceleration: +20 }, next: 11 },
+                    { text: "Perfeito! Inércia, força e aceleração - física salvando vidas!", effect: { physics: +30, trust: +20, inertia: +15, force: +20, acceleration: +15 }, next: 11 },
+                    { text: "Isso é física aplicada! Newton estaria orgulhoso! 🌟", effect: { physics: +25, trust: +22 }, next: 11 }
+                ]
+            },
+            {
+                lunaMessage: "Consegui! Estou de volta à estação! 🎉",
+                delay: 1500,
+                typing: "Luna_Astronauta entrando na estação...",
+                secondMessage: "Obrigada! Sem vocês e a física, eu estaria perdida no espaço para sempre! 😭❤️",
+                oxygen: 30,
+                choices: [
+                    { text: "A física literalmente salvou sua vida hoje! 🚀", effect: { physics: +20, trust: +15 }, next: 12 },
+                    { text: "Newton nunca imaginou suas leis salvando astronautas! 🌟", effect: { physics: +18, trust: +12 }, next: 12 },
+                    { text: "Trabalho em equipe: física + coragem + controle!", effect: { physics: +15, trust: +20 }, next: 12 }
+                ]
+            }
+        ];
+
+        let currentChoices = [];
+        let isTyping = false;
+
+        // Criar estrelas no fundo
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            for (let i = 0; i < 100; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+
+        function updateOxygenMeter(minutes) {
+            const meter = document.getElementById('oxygenMeter');
+            meter.textContent = `O₂: ${minutes} minutos`;
+            gameState.oxygenMinutes = minutes;
+            
+            if (minutes < 20) {
+                meter.style.color = '#ff4444';
+                meter.style.borderColor = '#ff4444';
+                meter.style.animation = 'emergency 1s infinite';
+            } else if (minutes < 35) {
+                meter.style.color = '#ffaa00';
+                meter.style.borderColor = '#ffaa00';
+            }
+        }
+
+        function addMessage(content, type = 'luna', isSystem = false, isEmergency = false) {
+            const chatContainer = document.getElementById('chatContainer');
+            const messageDiv = document.createElement('div');
+            
+            if (isSystem) {
+                messageDiv.className = 'message system-message';
+            } else {
+                messageDiv.className = `message ${type}-message`;
+                if (isEmergency) {
+                    messageDiv.classList.add('emergency-message');
+                }
+            }
+            
+            messageDiv.innerHTML = content;
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function addPhysicsInfo(info) {
+            const chatContainer = document.getElementById('chatContainer');
+            const infoDiv = document.createElement('div');
+            infoDiv.className = 'physics-info';
+            infoDiv.innerHTML = info;
+            chatContainer.appendChild(infoDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function simulateTyping(message, callback, delay = 70) {
+            isTyping = true;
+            document.getElementById('userStatus').innerHTML = '🚀 Luna_Astronauta está transmitindo...';
+            
+            let dots = 0;
+            const typingInterval = setInterval(() => {
+                dots = (dots + 1) % 4;
+                document.getElementById('userStatus').innerHTML = `🚀 Luna_Astronauta está transmitindo${'.'.repeat(dots)}`;
+            }, 400);
+            
+            setTimeout(() => {
+                clearInterval(typingInterval);
+                isTyping = false;
+                document.getElementById('userStatus').innerHTML = '🚀 Luna_Astronauta - EMERGÊNCIA';
+                callback();
+            }, delay * message.length + 800);
+        }
+
+        function showChoices(choices) {
+            const container = document.getElementById('choicesContainer');
+            container.innerHTML = '<div style="color: #888; margin-bottom: 18px;">⚡ Sua orientação pode salvar Luna:</div>';
+            
+            choices.forEach((choice, index) => {
+                const button = document.createElement('button');
+                button.className = 'choice-button';
+                button.innerHTML = `<strong>${index + 1}.</strong> ${choice.text}`;
+                button.onclick = () => selectChoice(choice, index);
+                container.appendChild(button);
+            });
+            currentChoices = choices;
+        }
+
+        function selectChoice(choice, index) {
+            const buttons = document.querySelectorAll('.choice-button');
+            buttons.forEach(btn => btn.disabled = true);
+            
+            addMessage(choice.text, 'player');
+            
+            if (choice.effect) {
+                if (choice.effect.trust) gameState.trustLevel += choice.effect.trust;
+                if (choice.effect.physics) gameState.physicsScore += choice.effect.physics;
+                if (choice.effect.inertia) gameState.understanding.inertia += choice.effect.inertia;
+                if (choice.effect.force) gameState.understanding.force += choice.effect.force;
+                if (choice.effect.acceleration) gameState.understanding.acceleration += choice.effect.acceleration;
+            }
+            
+            setTimeout(() => {
+                if (choice.next < scenes.length) {
+                    playScene(choice.next);
+                } else {
+                    endGame();
+                }
+            }, 1200);
+        }
+
+        function playScene(sceneIndex) {
+            const scene = scenes[sceneIndex];
+            gameState.currentScene = sceneIndex;
+            
+            if (scene.oxygen !== undefined) {
+                updateOxygenMeter(scene.oxygen);
+            }
+            
+            setTimeout(() => {
+                simulateTyping(scene.lunaMessage, () => {
+                    addMessage(scene.lunaMessage, 'luna', false, scene.emergency);
+                    
+                    if (scene.physics) {
+                        setTimeout(() => {
+                            addPhysicsInfo(scene.physics);
+                        }, 1200);
+                    }
+                    
+                    if (scene.secondMessage) {
+                        setTimeout(() => {
+                            simulateTyping(scene.secondMessage, () => {
+                                addMessage(scene.secondMessage, 'luna');
+                                setTimeout(() => showChoices(scene.choices), 1000);
+                            });
+                        }, 2500);
+                    } else {
+                        setTimeout(() => showChoices(scene.choices), 1800);
+                    }
+                }, 60);
+            }, scene.delay || 1000);
+        }
+
+        function endGame() {
+            updateOxygenMeter(28);
+            document.getElementById('dangerAlert').style.display = 'none';
+            document.querySelector('.status-dot').style.background = '#00ff88';
+            document.querySelector('.status-dot').style.animation = 'pulse 2s infinite';
+            document.getElementById('userStatus').innerHTML = '🚀 Luna_Astronauta - SALVA!';
+            
+            addMessage("MISSÃO CUMPRIDA! Luna retornou em segurança! 🎉🚀", '', true);
+            
+            setTimeout(() => {
+                addMessage("--- RELATÓRIO DA EMERGÊNCIA ---", '', true);
+                addMessage(`🧠 Conhecimento Físico Aplicado: ${gameState.physicsScore}/200`, '', true);
+                addMessage(`🤝 Confiança da Astronauta: ${gameState.trustLevel}/100`, '', true);
+                addMessage(`⚖️ Domínio de Inércia: ${gameState.understanding.inertia}/50`, '', true);
+                addMessage(`💪 Domínio de Força: ${gameState.understanding.force}/50`, '', true);
+                addMessage(`🚀 Domínio de Aceleração: ${gameState.understanding.acceleration}/50`, '', true);
+                
+                let heroLevel = "Estagiário(a)";
+                if (gameState.physicsScore > 150) heroLevel = "Especialista em Física";
+                if (gameState.physicsScore > 180) heroLevel = "Herói(ína) da Física";
+                if (gameState.physicsScore > 200) heroLevel = "Lenda da Física Espacial! 🌟";
+                
+                addMessage(`🏆 Classificação: ${heroLevel}`, '', true);
+                addMessage(`⭐ As Leis de Newton salvaram uma vida hoje!`, '', true);
+            }, 2500);
+        }
+
+        // Inicializar
+        createStars();
+        setTimeout(() => {
+            playScene(0);
+        }, 2000);
+
+        // Diminuir oxigênio gradualmente
+        setInterval(() => {
+            if (gameState.oxygenMinutes > 25 && gameState.currentScene < scenes.length - 1) {
+                updateOxygenMeter(gameState.oxygenMinutes - 1);
+            }
+        }, 15000);
+    </script>
+</body>
+</html>
